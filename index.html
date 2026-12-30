@@ -118,8 +118,7 @@ body.reg .menu a[href="#register"],body.reg #drawer a[href="#register"]{display:
 window.claude={use:n=>window.fb.then(f=>f[n]||null)};
 window.fbReady=null;window.fb=new Promise(r=>window.fbReady=r);
 </script>
-<style>a[href="#chat"],a[href="#qa"],a[href="#notes"],a[href="#reports"],a[href="#tools"]{display:none!important}
-#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+<style>#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
 #login img{width:130px;height:130px;border-radius:50%;background:#fff;padding:6px}
 #login form{width:min(320px,86vw);text-align:left}#login button{width:min(320px,86vw)}#login form button{width:100%}</style>
 </head>
@@ -169,7 +168,7 @@ window.fbReady=null;window.fb=new Promise(r=>window.fbReady=r);
 <section id="qa" hidden><h2>প্রশ্নোত্তর বোর্ড</h2>
 <form id="qf"><label>বিষয়<input name="subj" maxlength="40" required></label><label>প্রশ্ন<textarea name="text" maxlength="400" required></textarea></label><button>প্রশ্ন করো</button></form><div id="qs"></div></section>
 <section id="notes" hidden><h2>নোট শেয়ার</h2>
-<form id="nf"><label>শিরোনাম<input name="title" maxlength="80" required></label><label>PDF বা ছবি<input name="file" type="file" accept="application/pdf,image/*" required></label><button>আপলোড করো</button></form><p id="nmsg" role="status"></p><div id="ns"></div></section>
+<form id="nf"><label>শিরোনাম<input name="title" maxlength="80" required></label><label>PDF বা ছবি<input name="file" type="file" accept="application/pdf,image/*" required><small>সর্বোচ্চ ৭০০ KB</small></label><button>আপলোড করো</button></form><p id="nmsg" role="status"></p><div id="ns"></div></section>
 <section id="reports-page" hidden><h2>রিপোর্ট ও ভোট</h2><p class="mute">রিপোর্ট মানেই দোষ প্রমাণিত নয়। বার্তা পড়ে নিজের মত দাও। চূড়ান্ত সিদ্ধান্ত নেবেন অ্যাডমিন।</p><div id="rl"></div></section>
 <section id="tools" hidden>
 <div class="pro"><h2>পড়ার রুটিন</h2><form id="rf"><select name="day" style="grid-column:1/-1"><option value="">প্রতিদিন</option><option value="শনিবার">শনিবার</option><option value="রবিবার">রবিবার</option><option value="সোমবার">সোমবার</option><option value="মঙ্গলবার">মঙ্গলবার</option><option value="বুধবার">বুধবার</option><option value="বৃহস্পতিবার">বৃহস্পতিবার</option><option value="শুক্রবার">শুক্রবার</option></select><input name="task" maxlength="100" required placeholder="যেমন: সন্ধ্যা ৭টা, গণিত"><button>যোগ করো</button></form><div id="rt"></div></div>
@@ -227,7 +226,7 @@ db.collection('students').onSnapshot(s=>{(render=()=>{let card=null;
   const add=(t,x,k)=>{if(!x)return;const e=document.createElement(t);e.textContent=x;if(k)e.className=k;c.append(e)};
   if(d.id===me)mine=v.photo||'';
   if(v.photo){const i=document.createElement('img');i.className='pic';i.alt='';i.src='/_blob/'+encodeURIComponent(v.photo);c.append(i)}
-  add('h3',v.name);if(d.id.startsWith('test_'))add('p','🧪 TEST ACCOUNT','tag');if(d.id==='u_ThgwN_AAtOE7JJ5WeXnXmQ')add('p','🛡️ Admin','tag');add('span',t(v.cls),'tag');add('p',v.grp&&t('গ্রুপ')+': '+t(v.grp));
+  add('h3',v.name);if(d.id.startsWith('test_'))add('p','🧪 TEST ACCOUNT','tag');if(d.id===window.adminUid)add('p','🛡️ Admin','tag');add('span',t(v.cls),'tag');add('p',v.grp&&t('গ্রুপ')+': '+t(v.grp));
   add('p',v.school&&t(v.type||'প্রতিষ্ঠান')+': '+v.school);add('p',v.roll&&(!v.hideRoll||d.id===me||owner)&&t('রোল')+': '+v.roll);
   add('p',v.hobby&&t('শখ')+': '+v.hobby);add('p',v.dream&&t('স্বপ্ন')+': '+v.dream);add('p',v.about,'mute');add('p','ID: ST-'+d.id.slice(-6).toUpperCase(),'idno');
   if(d.id===me&&!filled){filled=true;if(!keys.some(k=>f[k].value)){keys.forEach(k=>f[k].value=v[k]||'');sync();f['cls'].value=v.cls||'';sync();f['grp'].value=v.grp||'';f.elements.hideRoll.checked=!!v.hideRoll;f.elements.agree.checked=!!v.agreed}}
@@ -515,20 +514,31 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBY-04aKzkQD6mnUYL4MzJwMEwOANT8iEY",authDomain:"chhatrodesk-bd.firebaseapp.com",projectId:"chhatrodesk-bd",appId:"1:74288384588:web:e704e1377cf127679a42e9"});
-const auth=A.getAuth(app),fs=F.getFirestore(app),ADMIN='';
+const auth=A.getAuth(app),fs=F.getFirestore(app),ADMIN='chhatrodesk@gmail.com';
 const el=id=>document.getElementById(id),say=x=>el('lmsg').textContent=x,fail=e=>say('হয়নি: '+(e.code||e.message));
-const off=['talk','banned','votes','board'];
 const snap=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
 const db={
  doc:p=>{const r=F.doc(fs,p);return{get:async()=>snap(await F.getDoc(r)),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),
   onSnapshot:(f,err)=>F.onSnapshot(r,s=>f(snap(s)),err||(()=>{}))}},
- collection:n=>({onSnapshot:(f,err)=>{if(off.includes(n)){f({docs:[]});return()=>{}}return F.onSnapshot(F.collection(fs,n),s=>f({docs:s.docs.map(snap)}),err||(()=>{}))}})};
+ collection:n=>({onSnapshot:(f,err)=>{return F.onSnapshot(F.collection(fs,n),s=>f({docs:s.docs.map(snap)}),err||(()=>{}))}})};
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
 let started=false;
+const assets={
+ upload:async b=>{if(b.size>700000)throw new Error('too-big');const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
+  const d=await F.addDoc(F.collection(fs,'files'),{owner:auth.currentUser.uid,data});return{id:d.id}},
+ delete:id=>F.deleteDoc(F.doc(fs,'files',id))};
+const cache={};
+const load=id=>cache[id]??=F.getDoc(F.doc(fs,'files',id)).then(d=>d.data()?.data||'');
+const fix=()=>document.querySelectorAll('img[src^="/_blob/"],a[href^="/_blob/"]').forEach(e=>{const k=e.tagName==='IMG'?'src':'href',id=decodeURIComponent(e.getAttribute(k).slice(7));
+ e.removeAttribute(k);load(id).then(v=>{e.setAttribute(k,v);if(k==='href')e.download='note'})});
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});
 A.onAuthStateChanged(auth,u=>{
  if(!u){if(started)location.reload();return}
+ if(!u.emailVerified){A.sendEmailVerification(u).catch(()=>{});say('তোমার ইমেইলে পাঠানো লিংকে চাপো (spam ফোল্ডারও দেখো), তারপর আবার সাইন ইন করো।');A.signOut(auth);return}
  el('login').hidden=true;
- if(!started){started=true;window.fbReady({db,downloads,user:{id:async()=>u.uid,isOwner:async()=>u.uid===ADMIN}})}
+ const boss=u.email===ADMIN;
+ if(boss)F.setDoc(F.doc(fs,'site','admin'),{uid:u.uid}).catch(()=>{});
+ if(!started){started=true;F.getDoc(F.doc(fs,'site','admin')).then(d=>window.adminUid=d.data()?.uid).catch(()=>{}).finally(()=>window.fbReady({db,downloads,assets,user:{id:async()=>u.uid,isOwner:async()=>boss}}))}
 });
 el('google').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(fail);
 el('mail').onsubmit=e=>{e.preventDefault();const f=e.target.elements;
