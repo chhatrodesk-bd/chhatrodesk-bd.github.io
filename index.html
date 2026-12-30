@@ -121,6 +121,23 @@ window.fbReady=null;window.fb=new Promise(r=>window.fbReady=r);
 <style>#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
 #login img{width:130px;height:130px;border-radius:50%;background:#fff;padding:6px}
 #login form{width:min(320px,86vw);text-align:left}#login button{width:min(320px,86vw)}#login form button{width:100%}</style>
+<style>
+#cbox{margin-top:12px;border-radius:20px;overflow:hidden;color:#eef5f8;background:linear-gradient(150deg,#101a33,#10262f 60%,#0b4a33);border:1px solid rgba(110,230,180,.45);box-shadow:0 0 22px rgba(30,200,130,.25)}
+#cbox #log{display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:55vh;overflow:auto;margin:0;padding:14px;background:none;border:0;border-radius:0}
+#cbox #log p{align-self:flex-start;max-width:82%;margin:0;padding:8px 13px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:none}
+#cbox #log p.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#0d8f70,#16a877);border-color:#35c795}
+#log span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}#log small{display:block;font-size:.72rem;opacity:.7}
+#log p.mine small{text-align:right}#log .empty{margin:auto;opacity:.7}
+#typing{display:flex;gap:5px;width:max-content;margin:0 14px 10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.11)}
+#typing i{width:8px;height:8px;border-radius:50%;background:#9fe3f0;animation:hop 1s infinite}
+#typing i:nth-child(2){animation-delay:.15s}#typing i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+@media(prefers-reduced-motion:reduce){#typing i{animation:none;opacity:.8}}
+#cbox #send{display:flex;align-items:flex-end;gap:8px;margin:0;padding:10px;background:rgba(255,255,255,.07);border:0;border-radius:0;box-shadow:none}
+#send textarea{flex:1;min-width:0;resize:none;border-radius:22px;padding:10px 14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+#send textarea::placeholder{color:#b9c8cc}
+#cbox #send button{flex:none;width:46px;height:46px;padding:0;border-radius:50%;background:#1fae7c;color:#fff}
+</style>
 </head>
 <body><main>
 <header id="top"><details id="drawer"><summary aria-label="Menu">☰</summary><nav onclick="if(event.target.closest('a'))this.parentNode.open=false"><a href="#home">হোম পেজ</a><a href="#profile">আমার প্রোফাইল</a><a href="#register">রেজিস্ট্রেশন করো</a><a href="#chat">পড়ার সাহায্য</a><a href="#qa">প্রশ্নোত্তর বোর্ড</a><a href="#notes">নোট শেয়ার</a><a href="#tools">পড়ার টুলস</a><a href="#reports">রিপোর্ট ও ভোট</a><a href="#list">রেজিস্ট্রেশন করা শিক্ষার্থীদের দেখো</a><a href="#about">আমাদের সম্পর্কে</a><a href="#terms">নিয়ম ও শর্তাবলি</a><a href="#contact">যোগাযোগ</a><a href="#home" id="signout">🚪 সাইন আউট</a></nav></details><a id="brand" href="#home"><img alt=""><span>ChhatroDesk</span></a>
@@ -162,8 +179,8 @@ window.fbReady=null;window.fb=new Promise(r=>window.fbReady=r);
 <label class="chk"><input type="checkbox" id="anon"> আমার পরিচয় গোপন রাখো (সাহায্য চাইতে বা করতে)</label>
 <button id="find" type="button" disabled>সাহায্য চাও</button>
 <h3>কার সাহায্য দরকার</h3><div id="reqs"></div></div> <button id="stop" type="button" hidden>চ্যাট শেষ করো</button>
-<button id="report" type="button" hidden>রিপোর্ট ও ব্লক করো</button><div id="reports"></div><div id="log"></div>
-<form id="send" hidden><input name="m" maxlength="300" required aria-label="Message"><button>পাঠাও</button></form>
+<button id="report" type="button" hidden>রিপোর্ট ও ব্লক করো</button><div id="reports"></div><div id="cbox" hidden><div id="log" aria-live="polite"></div><div id="typing" role="status" aria-label="Typing" hidden><i></i><i></i><i></i></div>
+<form id="send" hidden><textarea name="m" rows="1" maxlength="300" required aria-label="Message" placeholder="Message…"></textarea><button aria-label="Send">➤</button></form></div>
 </section>
 <section id="qa" hidden><h2>প্রশ্নোত্তর বোর্ড</h2>
 <form id="qf"><label>বিষয়<input name="subj" maxlength="40" required></label><label>প্রশ্ন<textarea name="text" maxlength="400" required></textarea></label><button>প্রশ্ন করো</button></form><div id="qs"></div></section>
@@ -273,7 +290,16 @@ function match(){
 function help(id){
  st={state:'on',partner:id,room:[me,id].sort().join('_')+'_'+talk[id].since,anon:el('anon').checked,log:st.log};save();draw()
 }
-let seen=0;
+let seen=0,shown=0,tv=0,tAt=0,sentT=0;
+function typingUI(){
+ const v=st.state==='on'?talk[st.partner]?.typing||0:0;if(v!==tv){tv=v;tAt=Date.now()}
+ const show=st.state==='wait'||(!!v&&Date.now()-tAt<4000),d=el('typing');
+ if(d.hidden===show){d.hidden=!show;if(show)el('cbox').hidden=false}
+}
+setInterval(typingUI,1000);
+const box=el('send').elements.m,grow=()=>{box.style.height='auto';box.style.height=Math.min(box.scrollHeight,120)+'px'};
+box.oninput=()=>{grow();if(st.state==='on'&&Date.now()-sentT>2500){sentT=Date.now();st.typing=sentT;save()}};
+box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();el('send').requestSubmit()}};
 function draw(){
  match();
  const inc=st.state==='on'?(talk[st.partner]?.log||[]).filter(x=>x.room===st.room):[];
@@ -298,7 +324,13 @@ function draw(){
  if(owner&&!on)Object.entries(talk).forEach(([id,v])=>{if(id!==me)m.push(...(v.log||[]).map(x=>({...x,id})))});
  else if(st.room)m=m.filter(x=>x.room===st.room).concat((talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>({...x,id:st.partner})));
  else m=[];
- el('log').replaceChildren(...m.sort((a,b)=>a.at-b.at).map(x=>{const e=document.createElement('p');if(x.id===me)e.className='mine';e.textContent=who(x.id,x.anon)+': '+x.text;return e}));
+ el('log').replaceChildren(...m.sort((a,b)=>a.at-b.at).map(x=>{const e=document.createElement('p');if(x.id===me)e.className='mine';const w=document.createElement('span'),tm=document.createElement('small'),o2=talk[st.partner];w.textContent=(x.id===me?'':who(x.id,x.anon)+': ')+x.text;
+  tm.textContent=new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(x.id===me?(o2&&o2.room===x.room&&o2.seenAt>=x.at?' ✓✓':' ✓'):'');e.append(w,tm);return e}));
+ const lg=el('log');el('cbox').hidden=st.state==='off'&&!m.length;
+ if(!m.length&&on){const e=document.createElement('div');e.className='empty';e.textContent='👋 প্রথম বার্তাটি পাঠাও';lg.append(e)}
+ if(m.length!==shown){shown=m.length;lg.scrollTop=lg.scrollHeight}
+ if(on&&location.hash==='#chat'&&!document.hidden){const last=Math.max(0,...(talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>x.at));if(last>(st.seenAt||0)){st.seenAt=last;save()}}
+ typingUI();
  if(young(me)||banned[me]){
   if(st.state!=='off')return end();
   el('ask').hidden=true;el('send').hidden=true;el('report').hidden=true;el('log').replaceChildren();
@@ -316,8 +348,9 @@ el('report').onclick=()=>{safe.reports.push({anon:!!talk[st.partner]?.anon,about
 el('send').onsubmit=async e=>{e.preventDefault();const i=e.target.elements.m,text=i.value.trim();
  if(!text||st.state!=='on')return;
  if(bad(text))return say('cstat','ফোন নম্বর বা লিংক পাঠানো যাবে না।');
- st.log=[...st.log,{room:st.room,text,anon:!!st.anon,at:Date.now()}];i.value='';draw();
- try{await save()}catch(x){say('cstat','বার্তা যায়নি।')}};
+ st.log=[...st.log,{room:st.room,text,anon:!!st.anon,at:Date.now()}];i.value='';grow();st.typing=0;sentT=0;draw();
+ const b=el('send').querySelector('button');b.disabled=true;b.textContent='…';
+ try{await save()}catch(x){say('cstat','বার্তা যায়নি।')}b.disabled=false;b.textContent='➤'};
 addEventListener('hashchange',draw);
 setInterval(()=>{if(st.state!=='off')save();draw()},20000);
 })();
