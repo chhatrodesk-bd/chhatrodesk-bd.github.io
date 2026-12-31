@@ -188,6 +188,9 @@ body.sub #online{display:none}
 @keyframes draw{from{stroke-dashoffset:151}}#thanks path{animation-name:tick}@keyframes tick{from{stroke-dashoffset:36}}
 @media(prefers-reduced-motion:reduce){#thanks circle,#thanks path{animation:none}}
 #fbl{display:grid;gap:10px;margin-top:14px}
+#chead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.14)}
+#chead :is(img,i){width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #35c795;display:grid;place-items:center;font-style:normal;font-weight:700}
+#chead b{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -233,7 +236,7 @@ body.sub #online{display:none}
 <label class="chk"><input type="checkbox" id="anon"> আমার পরিচয় গোপন রাখো (সাহায্য চাইতে বা করতে)</label>
 <button id="find" type="button" disabled>সাহায্য চাও</button>
 <h3>কার সাহায্য দরকার</h3><div id="reqs"></div></div> <button id="stop" type="button" hidden>চ্যাট শেষ করো</button>
-<button id="report" type="button" hidden>রিপোর্ট ও ব্লক করো</button><div id="reports"></div><div id="cbox" hidden><div id="log" aria-live="polite"></div><div id="typing" role="status" aria-label="Typing" hidden><i></i><i></i><i></i></div>
+<button id="report" type="button" hidden>রিপোর্ট ও ব্লক করো</button><div id="reports"></div><div id="cbox" hidden><div id="chead" hidden></div><div id="log" aria-live="polite"></div><div id="typing" role="status" aria-label="Typing" hidden><i></i><i></i><i></i></div>
 <form id="send" hidden><textarea name="m" rows="1" maxlength="300" required aria-label="Message" placeholder="Message…"></textarea><button aria-label="Send">➤</button></form></div>
 </section>
 <section id="qa" hidden><h2>প্রশ্নোত্তর বোর্ড</h2>
@@ -379,18 +382,19 @@ function draw(){
  const open=Object.keys(talk).filter(id=>id!==me&&same(id)&&live(talk[id])&&talk[id].state==='wait');
  el('reqs').replaceChildren(...open.map(id=>{const v=talk[id],d=document.createElement('p'),btn=document.createElement('button');btn.type='button';btn.textContent=t('সাহায্য করো');btn.onclick=()=>help(id);
   d.append(t(v.subj||'')+': '+(v.topic||'')+' — '+who(id,v.anon)+' ',btn);return d}));
- if(!open.length){
-  const why=Object.keys(talk).filter(id=>id!==me&&talk[id].state==='wait').map(id=>{
-   const r=!people[me]?'এই ফোনের অ্যাকাউন্টে রেজিস্ট্রেশন নেই':!people[id]?'অনুরোধকারীর রেজিস্ট্রেশন নেই':banned[me]||banned[id]?'ban করা আছে':young(me)||young(id)?'৯ম শ্রেণির নিচে':(people[id].type==='স্কুল')!==(people[me].type==='স্কুল')?'একজন স্কুলের, অন্যজন কলেজ/বিশ্ববিদ্যালয়ের':safe.blocked.includes(id)||(talk[id].blocked||[]).includes(me)?'আগে রিপোর্ট/ব্লক করা হয়েছিল':!live(talk[id])?'অনুরোধটি পুরোনো ('+Math.round((Date.now()-talk[id].seen)/60000)+' মিনিট)':'';
-   return (people[id]?.name||'?')+': '+r});
-  el('reqs').textContent=t('এখন কোনো অনুরোধ নেই।')+(why.length?' লুকানো অনুরোধ — '+why.join(' | '):'');
- }
+ if(!open.length)el('reqs').textContent=t('এখন কোনো অনুরোধ নেই।');
  let m=st.log.map(x=>({...x,id:me}));
  if(st.room)m=m.filter(x=>x.room===st.room).concat((talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>({...x,id:st.partner})));
  else m=[];
- el('log').replaceChildren(...m.sort((a,b)=>a.at-b.at).map(x=>{const e=document.createElement('p');if(x.id===me)e.className='mine';const w=document.createElement('span'),tm=document.createElement('small'),o2=talk[st.partner];w.textContent=(x.id===me?'':who(x.id,x.anon)+': ')+x.text;
+ el('log').replaceChildren(...m.sort((a,b)=>a.at-b.at).map(x=>{const e=document.createElement('p');if(x.id===me)e.className='mine';const w=document.createElement('span'),tm=document.createElement('small'),o2=talk[st.partner];w.textContent=x.text;
   tm.textContent=new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(x.id===me?(o2&&o2.room===x.room&&o2.seenAt>=x.at?' ✓✓':' ✓'):'');e.append(w,tm);return e}));
  const lg=el('log');el('cbox').hidden=st.state==='off'&&!m.length;
+ const hd=el('chead');hd.hidden=!on;
+ if(on){const anon=o.anon&&!owner,nm=who(st.partner,o.anon),pic=anon?'':people[st.partner]?.photo||'',k=nm+'|'+pic;
+  if(hd.dataset.who!==k){hd.dataset.who=k;const av=document.createElement(pic?'img':'i'),b=document.createElement('b');
+   if(pic){av.alt='';av.src='/_blob/'+encodeURIComponent(pic)}else av.textContent=anon?'👤':(people[st.partner]?.name||'?').charAt(0).toUpperCase();
+   b.textContent=nm;hd.replaceChildren(av,b)}
+  el('cstat').textContent='';delete el('cstat').dataset.k}
  if(!m.length&&on){const e=document.createElement('div');e.className='empty';e.textContent='👋 প্রথম বার্তাটি পাঠাও';lg.append(e)}
  if(m.length!==shown){shown=m.length;lg.scrollTop=lg.scrollHeight}
  if(on&&location.hash==='#chat'&&!document.hidden){const last=Math.max(0,...(talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>x.at));if(last>(st.seenAt||0)){st.seenAt=last;save()}}
