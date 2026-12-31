@@ -335,20 +335,20 @@ const db=await claude.use('db'),user=await claude.use('user'),me=user&&await use
 if(!db||!me)return;
 const owner=await user.isOwner(),el=id=>document.getElementById(id),ref=db.doc('talk/'+me);
 let people={},talk={},st={state:'off',partner:'',room:'',log:[]},safe={reports:[],blocked:[]},loaded=false,chain=Promise.resolve();
-const save=()=>{st.seen=Date.now();const c={...st,...safe,log:st.log.slice(-100)};return chain=chain.catch(()=>{}).then(()=>ref.set(c))};
+const save=()=>{st.seen=Date.now();const c={...st,...safe,log:st.log.slice(-100)};chain=chain.catch(()=>{}).then(()=>ref.set(c));chain.catch(e=>say('cstat','চ্যাট সেভ হয়নি: '+(e.code||e.message)));return chain};
 const young=id=>{const v=people[id];return !!v&&v.type==='স্কুল'&&!/^(৯ম|১০ম)/.test(v.cls||'')};
-const same=id=>!banned[id]&&!banned[me]&&!young(id)&&!young(me)&&!safe.blocked.includes(id)&&!(talk[id]?.blocked||[]).includes(me)&&people[id]&&people[me]&&people[id].type===people[me].type;
+const same=id=>!banned[id]&&!banned[me]&&!young(id)&&!young(me)&&!safe.blocked.includes(id)&&!(talk[id]?.blocked||[]).includes(me)&&people[id]&&people[me]&&(people[id].type==='স্কুল')===(people[me].type==='স্কুল');
 const who=(id,anon)=>anon&&id!==me&&!owner?t('পরিচয় গোপন'):(people[id]?.name||'?')+(anon?' ('+t('গোপন')+')':'');
 const bad=x=>/[0-9০-৯]{7,}/.test(x.replace(/[\s-]/g,''))||/https?:|www\.|\.com/i.test(x);
-const live=v=>v&&Date.now()-v.seen<60000;
-const end=()=>{if(st.state==='off')return;st.state='off';st.partner='';save();say('cstat','চ্যাট শেষ হয়েছে।');draw()};
+const live=v=>v&&Math.abs(Date.now()-v.seen)<300000;
+const end=()=>{if(st.state==='off')return;st.state='off';st.partner='';st.room='';st.log=[];st.typing=0;save();say('cstat','চ্যাট শেষ হয়েছে।');draw()};
 function match(){
  if(st.state!=='wait')return;
  const id=Object.keys(talk).find(id=>id!==me&&same(id)&&live(talk[id])&&talk[id].state==='on'&&talk[id].partner===me);
  if(id){st.state='on';st.partner=id;st.room=talk[id].room;save()}
 }
 function help(id){
- st={state:'on',partner:id,room:[me,id].sort().join('_')+'_'+talk[id].since,anon:el('anon').checked,log:st.log};save();draw()
+ st={state:'on',partner:id,room:[me,id].sort().join('_')+'_'+talk[id].since,anon:el('anon').checked,log:[]};save();draw()
 }
 let seen=0,shown=0,tv=0,tAt=0,sentT=0;
 function typingUI(){
@@ -381,8 +381,7 @@ function draw(){
   d.append(t(v.subj||'')+': '+(v.topic||'')+' — '+who(id,v.anon)+' ',btn);return d}));
  if(!open.length)el('reqs').textContent=t('এখন কোনো অনুরোধ নেই।');
  let m=st.log.map(x=>({...x,id:me}));
- if(owner&&!on)Object.entries(talk).forEach(([id,v])=>{if(id!==me)m.push(...(v.log||[]).map(x=>({...x,id})))});
- else if(st.room)m=m.filter(x=>x.room===st.room).concat((talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>({...x,id:st.partner})));
+ if(st.room)m=m.filter(x=>x.room===st.room).concat((talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>({...x,id:st.partner})));
  else m=[];
  el('log').replaceChildren(...m.sort((a,b)=>a.at-b.at).map(x=>{const e=document.createElement('p');if(x.id===me)e.className='mine';const w=document.createElement('span'),tm=document.createElement('small'),o2=talk[st.partner];w.textContent=(x.id===me?'':who(x.id,x.anon)+': ')+x.text;
   tm.textContent=new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(x.id===me?(o2&&o2.room===x.room&&o2.seenAt>=x.at?' ✓✓':' ✓'):'');e.append(w,tm);return e}));
@@ -400,9 +399,9 @@ function draw(){
 db.collection('students').onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id]=d.data());draw()});
 db.collection('banned').onSnapshot(s=>{banned={};s.docs.forEach(d=>banned[d.id]=1);dispatchEvent(new Event('ban'));draw()});
 db.collection('talk').onSnapshot(s=>{talk={};s.docs.forEach(d=>talk[d.id]=d.data());
- if(!loaded){loaded=true;safe={reports:talk[me]?.reports||[],blocked:talk[me]?.blocked||[]};st.log=[...(talk[me]?.log||[])]}
+ if(!loaded){loaded=true;safe={reports:talk[me]?.reports||[],blocked:talk[me]?.blocked||[]};if(talk[me]?.log?.length)save()}
  draw();el('log').scrollTop=el('log').scrollHeight});
-el('find').onclick=()=>{if(!people[me])return say('cstat','আগে রেজিস্ট্রেশন করো।');const topic=el('topic').value.trim();if(!topic||bad(topic))return say('cstat','সমস্যাটা ছোট করে লেখো (নম্বর বা লিংক ছাড়া)।');st={state:'wait',partner:'',room:'',since:Date.now(),subj:el('subj').value,topic,anon:el('anon').checked,log:st.log};save();draw()};
+el('find').onclick=()=>{if(!people[me])return say('cstat','আগে রেজিস্ট্রেশন করো।');const topic=el('topic').value.trim();if(!topic||bad(topic))return say('cstat','সমস্যাটা ছোট করে লেখো (নম্বর বা লিংক ছাড়া)।');st={state:'wait',partner:'',room:'',since:Date.now(),subj:el('subj').value,topic,anon:el('anon').checked,log:[]};save();draw()};
 el('stop').onclick=end;
 el('report').onclick=()=>{safe.reports.push({anon:!!talk[st.partner]?.anon,about:st.partner,at:Date.now(),msgs:(talk[st.partner]?.log||[]).filter(x=>x.room===st.room).slice(-10).map(x=>x.text)});safe.blocked.push(st.partner);end();say('cstat','রিপোর্ট হয়েছে। বড় কাউকেও জানাও।')};
 el('send').onsubmit=async e=>{e.preventDefault();const i=e.target.elements.m,text=i.value.trim();
@@ -619,6 +618,7 @@ const auth=A.getAuth(app),fs=F.getFirestore(app),ADMIN='chhatrodesk@gmail.com';
 const el=id=>document.getElementById(id),say=x=>el('lmsg').textContent=x,fail=e=>say('হয়নি: '+(e.code||e.message));
 const snap=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
 const db={
+ count:async since=>(await F.getCountFromServer(F.query(F.collection(fs,'presence'),F.where('at','>',since),F.limit(1001)))).data().count,
  doc:p=>{const r=F.doc(fs,p);return{get:async()=>snap(await F.getDoc(r)),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),
   onSnapshot:(f,err)=>F.onSnapshot(r,s=>f(snap(s)),err||(()=>{}))}},
  collection:n=>({onSnapshot:(f,err)=>{return F.onSnapshot(F.collection(fs,n),s=>f({docs:s.docs.map(snap)}),err||(()=>{}))}})};
@@ -674,15 +674,12 @@ addEventListener('hashchange',page);page();
 const db=await window.claude.use('db'),user=await window.claude.use('user'),me=await user.id(),owner=await user.isOwner();
 window.flag=async(about,kind,text)=>{if(!confirm(t('রিপোর্ট করতে চাও?')))return;const at=Date.now();
  try{await db.doc('flags/'+me+'_'+at).set({by:me,about,at,msgs:['['+kind+'] '+String(text||'').slice(0,300)]});alert(t('রিপোর্ট হয়েছে।'))}catch(e){alert(t('রিপোর্ট যায়নি।'))}};
-let seen={};
-const dots=()=>{const now=Date.now(),on=id=>id===me||now-(seen[id]||0)<200000;
- document.querySelectorAll('.badge[data-uid]').forEach(c=>c.classList.toggle('on',on(c.dataset.uid)));
- const n=new Set([me,...Object.keys(seen).filter(on)]).size,o=el('online');o.hidden=false;o.textContent=t('অনলাইনে আছে')+': '+n};
-const beat=()=>{if(!document.hidden)db.doc('presence/'+me).set({at:Date.now()}).catch(()=>{})};
-beat();setInterval(beat,90000);document.addEventListener('visibilitychange',beat);
-db.collection('presence').onSnapshot(s=>{seen={};s.docs.forEach(d=>seen[d.id]=d.data().at);dots()});
-setInterval(dots,30000);el('lang').addEventListener('change',dots);
-['list','mycard'].forEach(id=>new MutationObserver(dots).observe(el(id),{childList:true}));
+let n=0;
+const show=()=>{const o=el('online');o.hidden=!n;o.textContent=t('অনলাইনে আছে')+': '+(n>1000?'1000+':n)};
+let last=0;
+const beat=async()=>{if(document.hidden||Date.now()-last<600000)return;last=Date.now();
+ try{await db.doc('presence/'+me).set({at:last});n=await db.count(last-660000);show()}catch(e){}};
+beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat);el('lang').addEventListener('change',show);
 el('list').addEventListener('click',e=>{const c=e.target.closest('.badge');if(!c||e.target.closest('button,a')||c.dataset.uid===me)return;
  const box=el('viewer').lastElementChild,copy=box.firstElementChild;if(!copy)return;
  const b=document.createElement('button');b.type='button';b.textContent=t('⚠️ রিপোর্ট');
