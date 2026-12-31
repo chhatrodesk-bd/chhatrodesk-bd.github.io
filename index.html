@@ -379,7 +379,12 @@ function draw(){
  const open=Object.keys(talk).filter(id=>id!==me&&same(id)&&live(talk[id])&&talk[id].state==='wait');
  el('reqs').replaceChildren(...open.map(id=>{const v=talk[id],d=document.createElement('p'),btn=document.createElement('button');btn.type='button';btn.textContent=t('সাহায্য করো');btn.onclick=()=>help(id);
   d.append(t(v.subj||'')+': '+(v.topic||'')+' — '+who(id,v.anon)+' ',btn);return d}));
- if(!open.length)el('reqs').textContent=t('এখন কোনো অনুরোধ নেই।');
+ if(!open.length){
+  const why=Object.keys(talk).filter(id=>id!==me&&talk[id].state==='wait').map(id=>{
+   const r=!people[me]?'এই ফোনের অ্যাকাউন্টে রেজিস্ট্রেশন নেই':!people[id]?'অনুরোধকারীর রেজিস্ট্রেশন নেই':banned[me]||banned[id]?'ban করা আছে':young(me)||young(id)?'৯ম শ্রেণির নিচে':(people[id].type==='স্কুল')!==(people[me].type==='স্কুল')?'একজন স্কুলের, অন্যজন কলেজ/বিশ্ববিদ্যালয়ের':safe.blocked.includes(id)||(talk[id].blocked||[]).includes(me)?'আগে রিপোর্ট/ব্লক করা হয়েছিল':!live(talk[id])?'অনুরোধটি পুরোনো ('+Math.round((Date.now()-talk[id].seen)/60000)+' মিনিট)':'';
+   return (people[id]?.name||'?')+': '+r});
+  el('reqs').textContent=t('এখন কোনো অনুরোধ নেই।')+(why.length?' লুকানো অনুরোধ — '+why.join(' | '):'');
+ }
  let m=st.log.map(x=>({...x,id:me}));
  if(st.room)m=m.filter(x=>x.room===st.room).concat((talk[st.partner]?.log||[]).filter(x=>x.room===st.room).map(x=>({...x,id:st.partner})));
  else m=[];
@@ -400,7 +405,7 @@ db.collection('students').onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id
 db.collection('banned').onSnapshot(s=>{banned={};s.docs.forEach(d=>banned[d.id]=1);dispatchEvent(new Event('ban'));draw()});
 db.collection('talk').onSnapshot(s=>{talk={};s.docs.forEach(d=>talk[d.id]=d.data());
  if(!loaded){loaded=true;safe={reports:talk[me]?.reports||[],blocked:talk[me]?.blocked||[]};if(talk[me]?.log?.length)save()}
- draw();el('log').scrollTop=el('log').scrollHeight});
+ draw();el('log').scrollTop=el('log').scrollHeight},e=>say('cstat','চ্যাট লোড হয়নি: '+(e.code||e.message)));
 el('find').onclick=()=>{if(!people[me])return say('cstat','আগে রেজিস্ট্রেশন করো।');const topic=el('topic').value.trim();if(!topic||bad(topic))return say('cstat','সমস্যাটা ছোট করে লেখো (নম্বর বা লিংক ছাড়া)।');st={state:'wait',partner:'',room:'',since:Date.now(),subj:el('subj').value,topic,anon:el('anon').checked,log:[]};save();draw()};
 el('stop').onclick=end;
 el('report').onclick=()=>{safe.reports.push({anon:!!talk[st.partner]?.anon,about:st.partner,at:Date.now(),msgs:(talk[st.partner]?.log||[]).filter(x=>x.room===st.room).slice(-10).map(x=>x.text)});safe.blocked.push(st.partner);end();say('cstat','রিপোর্ট হয়েছে। বড় কাউকেও জানাও।')};
