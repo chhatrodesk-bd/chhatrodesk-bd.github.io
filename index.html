@@ -202,6 +202,7 @@ body.sub #online{display:none}
 .cbx{display:grid;gap:10px;margin-top:10px}.crow>div{flex:1;min-width:0}.crow .face{width:34px;height:34px}
 .bubble{background:rgba(128,150,160,.18);border-radius:16px;padding:8px 12px}.bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .item .cbx form{display:flex;gap:8px}.item .cbx input{flex:1;min-width:0;border-radius:22px}.item .cbx form button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;margin:0}
+.post>.tag{margin-top:12px}
 </style>
 </head>
 <body>
@@ -630,8 +631,7 @@ el('tdel').onclick=()=>run(ref=>ref.delete());
 })();
 </script>
 <div id="login"><img alt=""><h2>ChhatroDesk</h2>
-<button type="button" id="google">Google দিয়ে সাইন ইন</button>
-<form id="mail"><label>ইমেইল<input name="email" type="email" required></label><label>পাসওয়ার্ড<input name="pw" type="password" minlength="6" required></label><button value="in">সাইন ইন</button><button value="up">নতুন অ্যাকাউন্ট খোলো</button><button type="button" id="forgot">পাসওয়ার্ড ভুলে গেছি</button></form>
+<button type="button" id="google">Google দিয়ে সাইন ইন / অ্যাকাউন্ট খোলো</button>
 <p id="lmsg" role="status"></p></div>
 <script>document.querySelector('#login img').src=document.querySelector('.logo').src</script>
 <script type="module">
@@ -663,14 +663,12 @@ A.onAuthStateChanged(auth,u=>{
  if(!u){if(started)location.reload();return}
  if(!u.emailVerified){A.sendEmailVerification(u).catch(()=>{});say('তোমার ইমেইলে পাঠানো লিংকে চাপো (spam ফোল্ডারও দেখো), তারপর আবার সাইন ইন করো।');A.signOut(auth);return}
  el('login').hidden=true;
+ if(['','#home'].includes(location.hash))F.getDoc(F.doc(fs,'students',u.uid)).then(d=>{if(!d.exists())location.hash='register'}).catch(()=>{});
  const boss=u.email===ADMIN;
  if(boss)F.setDoc(F.doc(fs,'site','admin'),{uid:u.uid}).catch(()=>{});
  if(!started){started=true;F.getDoc(F.doc(fs,'site','admin')).then(d=>window.adminUid=d.data()?.uid).catch(()=>{}).finally(()=>window.fbReady({db,downloads,assets,user:{id:async()=>u.uid,isOwner:async()=>boss}}))}
 });
 el('google').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(fail);
-el('mail').onsubmit=e=>{e.preventDefault();const f=e.target.elements;
- (e.submitter?.value==='up'?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,f.email.value,f.pw.value).catch(fail)};
-el('forgot').onclick=()=>{const m=el('mail').elements.email.value;if(!m)return say('আগে ইমেইল লেখো।');A.sendPasswordResetEmail(auth,m).then(()=>say('ইমেইল দেখো (spam ফোল্ডারও)।'),fail)};
 el('signout').onclick=()=>A.signOut(auth);
 </script>
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Profile" hidden><button type="button">✕</button><div></div></div>
