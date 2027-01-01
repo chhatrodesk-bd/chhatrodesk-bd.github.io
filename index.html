@@ -191,6 +191,17 @@ body.sub #online{display:none}
 #chead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.14)}
 #chead :is(img,i){width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #35c795;display:grid;place-items:center;font-style:normal;font-weight:700}
 #chead b{min-width:0;overflow-wrap:anywhere}
+.badge .tag.gold,.badge .tag.silver{border:1px solid #fff8;font-weight:700}
+.badge .tag.gold{background-color:#f2c94c;background-image:linear-gradient(135deg,#fff1b8,#e9b83a,#ffe58a);color:#4a3200;box-shadow:0 0 12px rgba(242,201,76,.65)}
+.badge .tag.silver{background-color:#cfd6de;background-image:linear-gradient(135deg,#fff,#aeb8c4,#eef2f6);color:#233040;box-shadow:0 0 12px rgba(200,212,224,.55)}
+.phead,.crow{display:flex;gap:10px;align-items:flex-start}.phead>div{display:grid;line-height:1.3}.phead small{opacity:.65}
+.face{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--blue);color:var(--on)}
+.post .ptext{font-size:1.12rem;white-space:pre-wrap}
+.pbar{display:flex;flex-wrap:wrap;gap:4px}.item .pbar button{margin:0;padding:6px 12px;background:none;color:inherit;border:1px solid rgba(128,160,150,.4);font-size:.9rem}
+.post>.pbar{border-top:1px solid rgba(128,160,150,.3);padding-top:8px}
+.cbx{display:grid;gap:10px;margin-top:10px}.crow>div{flex:1;min-width:0}.crow .face{width:34px;height:34px}
+.bubble{background:rgba(128,150,160,.18);border-radius:16px;padding:8px 12px}.bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .cbx form{display:flex;gap:8px}.item .cbx input{flex:1;min-width:0;border-radius:22px}.item .cbx form button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;margin:0}
 </style>
 </head>
 <body>
@@ -262,6 +273,7 @@ let banned={};
 const EN={"পাসওয়ার্ড ভুলে গেছ?":"Forgot password?","সাইন ইনের জন্য লিখে রাখো।":"Write it down for signing in.","পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)":"Password (at least 6 characters)","পাসওয়ার্ড দেখাও":"Show password","শুধু প্রকৃত ছাত্রছাত্রী রেজিস্ট্রেশন করতে পারবে। ছাত্র না হয়ে ছাত্র হিসেবে রেজিস্ট্রেশন করা যাবে না।": "Only real students may register. Registering as a student when you are not one is forbidden.", "নিজের সঠিক তথ্য দিতে হবে। অন্যের নাম বা ছবি ব্যবহার করা যাবে না।": "Give your own correct information. Do not use anyone else’s name or photo.", "চ্যাট, প্রশ্নোত্তর বা নোটে গালি দেওয়া, অপমান, হুমকি বা হয়রানি করা যাবে না।": "No swearing, insults, threats or harassment in chat, Q&A or notes.", "অশ্লীল বা আপত্তিকর কথা ও ছবি দেওয়া যাবে না।": "No obscene or offensive words or pictures.", "চ্যাট শুধু পড়ালেখার জন্য। ফোন নম্বর, ঠিকানা বা লিংক চাওয়া ও দেওয়া যাবে না।": "Chat is for studies only. Do not ask for or share phone numbers, addresses or links.", "মিথ্যা রিপোর্ট করা যাবে না।": "No false reports.", "নিয়ম ভঙ্গ করলে অ্যাকাউন্ট ban করা হবে এবং আইনি ব্যবস্থা নেওয়া হবে।": "Breaking these rules leads to a ban and legal action.", "নিয়ম ও শর্তাবলি": "Terms and conditions", "আমি সব নিয়ম ও শর্ত মেনে নিচ্ছি": "I agree to all the terms and conditions","আমাদের সম্পর্কে": "About us", "যোগাযোগ": "Contact", "About us লেখো": "Write About us", "সেভ করো": "Save", "পরে যোগ করা হবে": "Coming soon", "সেভ হয়েছে।": "Saved.", "সেভ হয়নি।": "Not saved.","হোম পেজ":"Home","আমার প্রোফাইল":"My profile","পড়ার টুলস":"Study tools","যত পড়, তত বড়":"The more you read, the more you grow","প্রতিদিন":"Every day","শনিবার":"Saturday","রবিবার":"Sunday","সোমবার":"Monday","মঙ্গলবার":"Tuesday","বুধবার":"Wednesday","বৃহস্পতিবার":"Thursday","শুক্রবার":"Friday","🗳️ রিপোর্ট ও ভোট": "🗳️ Reports and votes", "🧰 পড়ার টুলস": "🧰 Study tools", "রিপোর্ট ও ভোট": "Reports and votes", "রিপোর্ট মানেই দোষ প্রমাণিত নয়। বার্তা পড়ে নিজের মত দাও। চূড়ান্ত সিদ্ধান্ত নেবেন অ্যাডমিন।": "A report is not proof. Read the messages and vote. The admin makes the final decision.", "রোল অন্যদের থেকে লুকাও": "Hide my roll from others", "ID কার্ড ডাউনলোড করো": "Download ID card", "পড়ার রুটিন": "Study routine", "যোগ করো": "Add", "পরীক্ষার কাউন্টডাউন": "Exam countdown", "তোমার পরীক্ষার তারিখ": "Your exam date", "কুইজ": "Quiz", "Ban করা উচিত": "Should be banned", "Ban করা উচিত নয়": "Should not be banned", "কোনো রিপোর্ট নেই।": "No reports.", "স্কোর": "Score", "আবার খেলো": "Play again", "সঠিক!": "Correct!", "ভুল। সঠিক উত্তর": "Wrong. Correct answer", "তারিখটি পার হয়ে গেছে।": "That date has passed.", "আজ পরীক্ষা। শুভকামনা!": "Exam is today. Good luck!", "পরীক্ষার আর বাকি দিন": "Days left until the exam", "রুটিন লোড হয়নি।": "Could not load the routine.", "যেমন: সন্ধ্যা ৭টা, গণিত": "e.g. 7 pm, Math", "৭ × ৮ = ?": "7 × 8 = ?", "পানির রাসায়নিক সংকেত কী?": "What is the chemical formula of water?", "\"Go\" এর past tense কী?": "What is the past tense of \"Go\"?", "বাংলাদেশের স্বাধীনতা দিবস কবে?": "When is Bangladesh’s Independence Day?", "২৬ মার্চ": "26 March", "১৬ ডিসেম্বর": "16 December", "২১ ফেব্রুয়ারি": "21 February", "CPU এর পূর্ণরূপ কী?": "What does CPU stand for?","আপনাকে ban করা হয়েছে।":"You have been banned.","দুঃখিত, ৯ম শ্রেণির নিচের শিক্ষার্থীরা চ্যাট ব্যবহার করতে পারবে না। প্রশ্নোত্তর বোর্ড ব্যবহার করো।":"Sorry, students below class 9 can’t use chat. Use the Q&A board.","রিপোর্ট ও ব্লক করো": "Report and block", "রিপোর্ট হয়েছে। বড় কাউকেও জানাও।": "Reported. Tell an adult too.", "প্রশ্নোত্তর বোর্ড": "Q&A board", "নোট শেয়ার": "Share notes", "প্রশ্ন": "Question", "প্রশ্ন করো": "Ask", "শিরোনাম": "Title", "PDF বা ছবি": "PDF or image", "আপলোড করো": "Upload", "উত্তর দাও": "Answer", "ধন্যবাদ": "Thanks", "আপলোড হয়নি।": "Upload failed.", "আগে রেজিস্ট্রেশন করো।": "Register first.","চ্যাট (পড়ার সাহায্য)": "Study help (chat)", "পড়ার সাহায্য": "Study help", "বিষয়": "Subject", "বাংলা": "Bangla", "ইংরেজি": "English", "গণিত": "Math", "বিজ্ঞান": "Science", "আইসিটি": "ICT", "অন্যান্য": "Other", "কী বুঝতে সমস্যা?": "What do you need help with?", "আমার পরিচয় গোপন রাখো (সাহায্য চাইতে বা করতে)": "Hide my identity (when asking or helping)", "সাহায্য চাও": "Ask for help", "কার সাহায্য দরকার": "Who needs help", "সাহায্য করো": "Help", "এখন কোনো অনুরোধ নেই।": "No requests right now.", "সাহায্যকারীর অপেক্ষা…": "Waiting for a helper…", "চ্যাট চলছে:": "Chatting with:", "পরিচয় গোপন": "Hidden", "গোপন": "hidden", "সমস্যাটা ছোট করে লেখো (নম্বর বা লিংক ছাড়া)।": "Describe the problem briefly (no numbers or links).","চ্যাট (পড়ার সাহায্য)": "Study buddy (chat)", "পড়ার সাথী": "Study buddy", "শুধু পড়ালেখা নিয়ে কথা বলো। ফোন নম্বর, ঠিকানা বা লিংক দেবে না, দেখা করার কথা বলবে না। শিক্ষক বা অ্যাডমিন সব বার্তা দেখতে পারেন। খারাপ লাগলে চ্যাট শেষ করে বড় কাউকে জানাও।": "Talk about studies only. No phone numbers, addresses or links, and no plans to meet. A teacher or admin can see all messages. If anything feels wrong, end the chat and tell an adult.", "সাথী খোঁজো": "Find a buddy", "চ্যাট শেষ করো": "End chat", "পাঠাও": "Send", "আগে রেজিস্ট্রেশন করো।": "Register first.", "সাথী খোঁজা হচ্ছে…": "Looking for a buddy…", "সাথী পাওয়া গেছে:": "Your buddy:", "চ্যাট শেষ হয়েছে।": "Chat ended.", "ফোন নম্বর বা লিংক পাঠানো যাবে না।": "Phone numbers and links are not allowed.", "বার্তা যায়নি।": "Message not sent.","অন্য কেউ এখনো রেজিস্ট্রেশন করেনি।":"No one else has registered yet.","তথ্য সম্পাদনা করো":"Edit my information","নাম (English)":"Name (English)","রোল (English)":"Roll (English)","আমার পরিচয়": "My Profile", "নিজের কথা লেখো, বন্ধুদের চিনে নাও।": "Introduce yourself and get to know others.", "রেজিস্ট্রেশন করো": "Register", "অন্য শিক্ষার্থীদের দেখো": "See other students", "হোম পেজে ফিরে যাও": "Back to home", "নাম": "Name", "প্রতিষ্ঠানের ধরন": "Institution type", "বাছাই করো": "Select", "স্কুল": "School", "কলেজ": "College", "বিশ্ববিদ্যালয়": "University", "প্রতিষ্ঠানের নাম": "Institution name", "প্রতিষ্ঠান": "Institution", "রোল": "Roll", "ক্লাস": "Class", "বর্ষ (Year)": "Year", "গ্রুপ": "Group", "বিজ্ঞান (Science)": "Science", "মানবিক (Arts)": "Arts", "ব্যবসায় শিক্ষা (Commerce)": "Commerce", "শখ": "Hobby", "স্বপ্ন": "Dream", "নিজের সম্পর্কে": "About yourself", "ছবি (ঐচ্ছিক)": "Photo (optional)", "ফোন নম্বর, ঠিকানা বা পাসওয়ার্ড লিখবে না। তোমার লেখা অন্যরা দেখতে পাবে।": "Don’t write phone numbers, addresses or passwords. Others can see what you write.", "রেজিস্ট্রেশন করা শিক্ষার্থী": "Registered students", "সংযোগ হচ্ছে…": "Connecting…", "লোড হচ্ছে…": "Loading…", "এখনো কেউ লেখেনি। তুমিই প্রথম হও!": "No one yet. Be the first!", "মুছে ফেলো": "Delete", "নিশ্চিত? আবার চাপো": "Sure? Tap again", "মোছা যায়নি।": "Could not delete.", "রেজিস্ট্রেশন হয়েছে!": "Registered!", "রেজিস্ট্রেশন হয়নি। তোমার লেখার অনুমতি আছে কিনা দেখো।": "Registration failed. Check that you have permission to write.", "ছবি আপলোড হয়নি। অন্য ছবি দাও অথবা ছবি ছাড়া চেষ্টা করো।": "Photo upload failed. Try another photo or continue without one.", "তালিকা লোড হয়নি।": "Could not load the list.", "তালিকা দেখা যাচ্ছে না।": "The list is unavailable.", "এখানে লেখা যাচ্ছে না। Claude-এ সাইন ইন করে আবার খোলো।": "You can’t write here. Sign in to Claude and reopen.", "১ম শ্রেণি": "Class 1", "২য় শ্রেণি": "Class 2", "৩য় শ্রেণি": "Class 3", "৪র্থ শ্রেণি": "Class 4", "৫ম শ্রেণি": "Class 5", "৬ষ্ঠ শ্রেণি": "Class 6", "৭ম শ্রেণি": "Class 7", "৮ম শ্রেণি": "Class 8", "৯ম শ্রেণি": "Class 9", "১০ম শ্রেণি": "Class 10", "একাদশ (১ম বর্ষ)": "Class 11 (1st year)", "দ্বাদশ (২য় বর্ষ)": "Class 12 (2nd year)", "১ম বর্ষ": "1st year", "২য় বর্ষ": "2nd year", "৩য় বর্ষ": "3rd year", "৪র্থ বর্ষ": "4th year", "মাস্টার্স": "Master’s"};
 EN['চ্যাট (পড়ার সাহায্য)']='Chat (study help)';
 Object.assign(EN,{"💡 ফিডব্যাক ও বাগ": "💡 Feedback and bugs", "ফিডব্যাক ও বাগ": "Feedback and bugs", "ধরন": "Type", "ফিডব্যাক": "Feedback", "বাগ": "Bug", "বিস্তারিত লেখো": "Details", "তোমার লেখা শুধু অ্যাডমিন দেখবেন।": "Only the admin can see this.", "পাঠাও": "Send", "ধন্যবাদ!": "Thank you!", "⚠️ রিপোর্ট": "⚠️ Report", "অনলাইনে আছে": "Online now", "রিপোর্ট করতে চাও?": "Report this?", "রিপোর্ট হয়েছে।": "Reported.", "রিপোর্ট যায়নি।": "Report failed.", "পাঠানো যায়নি।": "Could not send."});
+EN['কমেন্ট']='Comments';EN['কমেন্টে উত্তর লেখো…']='Write an answer…';EN['মডারেটর বানাও']='Make moderator';EN['মডারেটর থেকে বাদ দাও']='Remove moderator';
 let lang='bn',render=()=>{};try{lang=localStorage.getItem('lang')||'bn'}catch(e){}
 const t=x=>lang==='en'&&EN[x]||x;
 const say=(id,k)=>{const e=document.getElementById(id);e.dataset.k=k;e.textContent=t(k)};
@@ -306,7 +318,7 @@ db.collection('students').onSnapshot(s=>{(render=()=>{let card=null;
   const add=(t,x,k)=>{if(!x)return;const e=document.createElement(t);e.textContent=x;if(k)e.className=k;c.append(e)};
   if(d.id===me)mine=v.photo||'';
   if(v.photo){const i=document.createElement('img');i.className='pic';i.alt='';i.src='/_blob/'+encodeURIComponent(v.photo);c.append(i)}
-  add('h3',v.name);if(d.id.startsWith('test_'))add('p','🧪 TEST ACCOUNT','tag');if(d.id===window.adminUid)add('p','🛡️ Admin','tag');add('span',t(v.cls),'tag');add('p',v.grp&&t('গ্রুপ')+': '+t(v.grp));
+  add('h3',v.name);if(d.id.startsWith('test_'))add('p','🧪 TEST ACCOUNT','tag');if(d.id===window.adminUid)add('p','👑 Admin','tag gold');add('span',t(v.cls),'tag');add('p',v.grp&&t('গ্রুপ')+': '+t(v.grp));
   add('p',v.school&&t(v.type||'প্রতিষ্ঠান')+': '+v.school);add('p',v.roll&&(!v.hideRoll||d.id===me||owner)&&t('রোল')+': '+v.roll);
   add('p',v.hobby&&t('শখ')+': '+v.hobby);add('p',v.dream&&t('স্বপ্ন')+': '+v.dream);add('p',v.about,'mute');add('p','ID: ST-'+d.id.slice(-6).toUpperCase(),'idno');
   if(d.id===me&&!filled){filled=true;if(!keys.some(k=>f[k].value)){keys.forEach(k=>f[k].value=v[k]||'');sync();f['cls'].value=v.cls||'';sync();f['grp'].value=v.grp||'';f.elements.hideRoll.checked=!!v.hideRoll;f.elements.agree.checked=!!v.agreed}}
@@ -442,16 +454,20 @@ const drop=(id,list,item)=>{const v=id===me?mine:{...all[id]};v[list]=v[list].fi
 const extras=(box,id,list,item)=>{
  if(id!==me)box.append(btn(t('⚠️ রিপোর্ট'),()=>window.flag(id,list==='qs'?'প্রশ্ন':'উত্তর',item.text)));
  if(id!==me&&!mine.thanks.includes(id))box.append(btn(t('ধন্যবাদ'),()=>{mine.thanks.push(id);put(me,mine)}));
- if(id===me||owner)box.append(btn(t('মুছে ফেলো'),()=>drop(id,list,item)))};
+ if(id===me||owner||window.mods?.[me])box.append(btn(t('মুছে ফেলো'),()=>drop(id,list,item)))};
 function draw(){
  el('qf').hidden=el('nf').hidden=!!banned[me];
  const rows=k=>Object.entries(all).filter(([id])=>!banned[id]).flatMap(([id,v])=>(v[k]||[]).map(x=>[id,x])).sort((a,b)=>b[1].at-a[1].at);
- if(!el('qs').contains(document.activeElement))el('qs').replaceChildren(...rows('qs').map(([id,q])=>{
-  const d=tag('div',0,'item');d.append(tag('p',q.subj+': '+q.text),tag('p',name(id),'mute'));extras(d,id,'qs',q);
-  rows('ans').reverse().filter(([,a])=>a.q===id+q.at).forEach(([aid,a])=>{const p_=tag('p','↳ '+name(aid)+': '+a.text+' ');extras(p_,aid,'ans',a);d.append(p_)});
-  const f=tag('form'),i=tag('input'),b=tag('button',t('উত্তর দাও'));i.required=true;i.maxLength=400;f.append(i,b);
-  f.onsubmit=e=>{e.preventDefault();if(!loaded||!people[me])return alert_(t('আগে রেজিস্ট্রেশন করো।'),b);mine.ans.push({q:id+q.at,text:i.value.trim(),at:Date.now()});i.blur();b.blur();put(me,mine)};
-  d.append(f);return d}));
+ if(!(el('qs').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))el('qs').replaceChildren(...rows('qs').map(([id,q])=>{
+  const key=id+q.at,opened=window.opened??=new Set(),ans=rows('ans').reverse().filter(([,a])=>a.q===key);
+  const face=u=>{const p=people[u]?.photo,e=tag(p?'img':'i',p?'':(people[u]?.name||'?').charAt(0).toUpperCase(),'face');if(p){e.alt='';e.src='/_blob/'+encodeURIComponent(p)}return e};
+  const d=tag('div',0,'item post'),top=tag('div',0,'phead'),who_=tag('div');who_.append(tag('b',name(id)),tag('small',new Date(q.at).toLocaleString()));top.append(face(id),who_);
+  const bar=tag('div',0,'pbar'),box=tag('div',0,'cbx');box.hidden=!opened.has(key);
+  bar.append(btn('💬 '+t('কমেন্ট')+' ('+ans.length+')',()=>{box.hidden=!box.hidden;box.hidden?opened.delete(key):opened.add(key)}));extras(bar,id,'qs',q);
+  ans.forEach(([aid,a])=>{const row=tag('div',0,'crow'),bub=tag('div',0,'bubble'),act=tag('div',0,'pbar');bub.append(tag('b',name(aid)),tag('p',a.text));extras(act,aid,'ans',a);const col=tag('div');col.append(bub,act);row.append(face(aid),col);box.append(row)});
+  const f=tag('form'),i=tag('input'),send=tag('button','➤');i.required=true;i.maxLength=400;i.placeholder=t('কমেন্টে উত্তর লেখো…');f.append(i,send);
+  f.onsubmit=e=>{e.preventDefault();if(!loaded||!people[me]){i.value='';i.placeholder=t('আগে রেজিস্ট্রেশন করো।');return}opened.add(key);mine.ans.push({q:key,text:i.value.trim(),at:Date.now()});i.value='';i.blur();put(me,mine)};
+  box.append(f);d.append(top,tag('span',q.subj,'tag'),tag('p',q.text,'ptext'),bar,box);return d}));
  el('ns').replaceChildren(...rows('notes').map(([id,n])=>{const d=tag('div',0,'item'),a=tag('a',n.title);a.href='/_blob/'+encodeURIComponent(n.file);a.target='_blank';d.append(a,tag('p',name(id),'mute'));extras(d,id,'notes',n);return d}));
 }
 const alert_=(x,b)=>{b.textContent=x};
@@ -490,8 +506,8 @@ function draw(){
    d.append(b,' ')});
   const dec=decisions[r.key];
   if(dec)d.append(tag('p',dec==='yes'?'✅ Ban অনুরোধ গৃহীত':'❌ Ban অনুরোধ বাতিল','tag'));
-  if(owner){const box=tag('div');[['yes','✅ Accept (Ban)'],['no','❌ Reject (Ban নয়)']].forEach(([val,label])=>{const b=tag('button',label);b.type='button';b.disabled=dec===val;
-    b.onclick=async()=>{b.disabled=true;const ref=db.doc('banned/'+r.about);try{if(val==='yes')await ref.set({at:Date.now()});else await ref.delete();await db.doc('site/decisions').set({...decisions,[r.key]:val})}catch(e){b.textContent='!'}};box.append(b)});d.append(box)}
+  if(owner||window.mods?.[me]){const box=tag('div');[['yes','✅ Accept (Ban)'],['no','❌ Reject (Ban নয়)']].forEach(([val,label])=>{const b=tag('button',label);b.type='button';b.disabled=dec===val;
+    b.onclick=async()=>{b.disabled=true;const ref=db.doc('banned/'+r.about);try{if(val==='yes')await ref.set({at:Date.now()});else if(owner)await ref.delete();await db.doc('site/decisions').set({...decisions,[r.key]:val})}catch(e){b.textContent='!'}};box.append(b)});d.append(box)}
   if(0){const b=tag('button','');b.type='button';
    b.onclick=async()=>{const ref=db.doc('banned/'+r.about);try{await(banned[r.about]?ref.delete():ref.set({at:Date.now()}))}catch(e){b.textContent='!'}};d.append(b)}
   return d}));
@@ -697,6 +713,22 @@ el('fbf').onsubmit=async e=>{e.preventDefault();const f=e.target,at=Date.now(),t
  try{await db.doc('feedback/'+me+'_'+at).set({by:me,at,type:f.elements.type.value,text});f.reset();el('fbm').textContent='';el('thanks').hidden=false}catch(x){el('fbm').textContent=t('পাঠানো যায়নি।')}};
 if(owner)db.collection('feedback').onSnapshot(s=>el('fbl').replaceChildren(...s.docs.sort((a,b)=>b.data().at-a.data().at).map(d=>{const v=d.data(),c=document.createElement('div'),p=document.createElement('p'),m=document.createElement('p'),b=document.createElement('button');
  c.className='item';p.textContent=v.type+': '+v.text;m.className='mute';m.textContent=new Date(v.at).toLocaleString();b.type='button';b.textContent='🗑️';b.onclick=()=>db.doc('feedback/'+d.id).delete();c.append(p,m,b);return c})));
+})();
+</script>
+<script>
+(async()=>{
+const db=await window.claude.use('db'),user=await window.claude.use('user'),me=await user.id(),owner=await user.isOwner();
+const el=id=>document.getElementById(id);window.mods={};
+const mark=()=>document.querySelectorAll('.badge[data-uid]').forEach(c=>{const on=!!mods[c.dataset.uid]&&c.dataset.uid!==window.adminUid,old=c.querySelector('.silver');
+ if(on&&!old){const p=document.createElement('p');p.className='tag silver';p.textContent='🛡️ Moderator';c.querySelector('h3')?.after(p)}else if(!on&&old)old.remove()});
+db.collection('mods').onSnapshot(s=>{window.mods={};s.docs.forEach(d=>mods[d.id]=1);mark();dispatchEvent(new Event('ban'))});
+['list','mycard'].forEach(id=>new MutationObserver(mark).observe(el(id),{childList:true}));
+if(owner)el('list').addEventListener('click',e=>{const c=e.target.closest('.badge');if(!c||e.target.closest('button,a'))return;
+ const box=el('viewer').lastElementChild,id=c.dataset.uid;if(!box.firstElementChild||id===me||id.startsWith('test_'))return;
+ const b=document.createElement('button');b.type='button';const label=()=>b.textContent='🛡️ '+t(mods[id]?'মডারেটর থেকে বাদ দাও':'মডারেটর বানাও');label();
+ b.onclick=async()=>{b.disabled=true;try{const was=!!mods[id];await(was?db.doc('mods/'+id).delete():db.doc('mods/'+id).set({at:Date.now()}));if(was)delete mods[id];else mods[id]=1;label();mark();
+   const card=box.firstElementChild,old=card.querySelector('.silver');if(was)old?.remove();else if(!old){const p=document.createElement('p');p.className='tag silver';p.textContent='🛡️ Moderator';card.querySelector('h3')?.after(p)}}catch(x){b.textContent='✗'}b.disabled=false};
+ box.append(b)});
 })();
 </script>
 </body></html>
