@@ -114,6 +114,7 @@ body.sub h1,body.sub h1+p{display:none}
 #delbox{margin-top:12px}
 body.reg .menu a[href="#register"],body.reg #drawer a[href="#register"]{display:none}
 </style>
+<script>window.badge=(box,id)=>{const a=id===window.adminUid,m=window.mods?.[id];if(!a&&!m)return;const e=document.createElement('span');e.className='role '+(a?'gold':'silver');e.textContent=a?'👑 Admin':'🛡️ Moderator';box.append(' ',e)};</script>
 <script>
 window.claude={use:n=>window.fb.then(f=>f[n]||null)};
 window.fbReady=null;window.fb=new Promise(r=>window.fbReady=r);
@@ -203,6 +204,9 @@ body.sub #online{display:none}
 .bubble{background:rgba(128,150,160,.18);border-radius:16px;padding:8px 12px}.bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .item .cbx form{display:flex;gap:8px}.item .cbx input{flex:1;min-width:0;border-radius:22px}.item .cbx form button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;margin:0}
 .post>.tag{margin-top:12px}
+.role{display:inline-block;padding:0 8px;border-radius:8px;font-size:.75rem;font-weight:700;white-space:nowrap;vertical-align:middle}
+.role.gold{background:linear-gradient(135deg,#fff1b8,#e9b83a,#ffe58a);color:#4a3200}
+.role.silver{background:linear-gradient(135deg,#fff,#aeb8c4,#eef2f6);color:#233040}
 </style>
 </head>
 <body>
@@ -403,10 +407,10 @@ function draw(){
   tm.textContent=new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(x.id===me?(o2&&o2.room===x.room&&o2.seenAt>=x.at?' ✓✓':' ✓'):'');e.append(w,tm);return e}));
  const lg=el('log');el('cbox').hidden=st.state==='off'&&!m.length;
  const hd=el('chead');hd.hidden=!on;
- if(on){const anon=o.anon&&!owner,nm=who(st.partner,o.anon),pic=anon?'':people[st.partner]?.photo||'',k=nm+'|'+pic;
+ if(on){const anon=o.anon&&!owner,nm=who(st.partner,o.anon),pic=anon?'':people[st.partner]?.photo||'',k=nm+'|'+pic+'|'+(window.mods?.[st.partner]||'')+window.adminUid;
   if(hd.dataset.who!==k){hd.dataset.who=k;const av=document.createElement(pic?'img':'i'),b=document.createElement('b');
    if(pic){av.alt='';av.src='/_blob/'+encodeURIComponent(pic)}else av.textContent=anon?'👤':(people[st.partner]?.name||'?').charAt(0).toUpperCase();
-   b.textContent=nm;hd.replaceChildren(av,b)}
+   b.textContent=nm;if(!o.anon)window.badge(b,st.partner);hd.replaceChildren(av,b)}
   el('cstat').textContent='';delete el('cstat').dataset.k}
  if(!m.length&&on){const e=document.createElement('div');e.className='empty';e.textContent='👋 প্রথম বার্তাটি পাঠাও';lg.append(e)}
  if(m.length!==shown){shown=m.length;lg.scrollTop=lg.scrollHeight}
@@ -462,10 +466,10 @@ function draw(){
  if(!(el('qs').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))el('qs').replaceChildren(...rows('qs').map(([id,q])=>{
   const key=id+q.at,opened=window.opened??=new Set(),ans=rows('ans').reverse().filter(([,a])=>a.q===key);
   const face=u=>{const p=people[u]?.photo,e=tag(p?'img':'i',p?'':(people[u]?.name||'?').charAt(0).toUpperCase(),'face');if(p){e.alt='';e.src='/_blob/'+encodeURIComponent(p)}return e};
-  const d=tag('div',0,'item post'),top=tag('div',0,'phead'),who_=tag('div');who_.append(tag('b',name(id)),tag('small',new Date(q.at).toLocaleString()));top.append(face(id),who_);
+  const d=tag('div',0,'item post'),top=tag('div',0,'phead'),who_=tag('div');const head=tag('b',name(id));window.badge(head,id);who_.append(head,tag('small',new Date(q.at).toLocaleString()));top.append(face(id),who_);
   const bar=tag('div',0,'pbar'),box=tag('div',0,'cbx');box.hidden=!opened.has(key);
   bar.append(btn('💬 '+t('কমেন্ট')+' ('+ans.length+')',()=>{box.hidden=!box.hidden;box.hidden?opened.delete(key):opened.add(key)}));extras(bar,id,'qs',q);
-  ans.forEach(([aid,a])=>{const row=tag('div',0,'crow'),bub=tag('div',0,'bubble'),act=tag('div',0,'pbar');bub.append(tag('b',name(aid)),tag('p',a.text));extras(act,aid,'ans',a);const col=tag('div');col.append(bub,act);row.append(face(aid),col);box.append(row)});
+  ans.forEach(([aid,a])=>{const row=tag('div',0,'crow'),bub=tag('div',0,'bubble'),act=tag('div',0,'pbar');const an=tag('b',name(aid));window.badge(an,aid);bub.append(an,tag('p',a.text));extras(act,aid,'ans',a);const col=tag('div');col.append(bub,act);row.append(face(aid),col);box.append(row)});
   const f=tag('form'),i=tag('input'),send=tag('button','➤');i.required=true;i.maxLength=400;i.placeholder=t('কমেন্টে উত্তর লেখো…');f.append(i,send);
   f.onsubmit=e=>{e.preventDefault();if(!loaded||!people[me]){i.value='';i.placeholder=t('আগে রেজিস্ট্রেশন করো।');return}opened.add(key);mine.ans.push({q:key,text:i.value.trim(),at:Date.now()});i.value='';i.blur();put(me,mine)};
   box.append(f);d.append(top,tag('span',q.subj,'tag'),tag('p',q.text,'ptext'),bar,box);return d}));
